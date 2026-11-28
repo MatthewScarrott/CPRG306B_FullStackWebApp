@@ -13,7 +13,7 @@ import MovieCard from "@/components/MovieCard";
 import MovieFormModal from "@/components/MovieFormModal";
 import DeleteMovieDialog from "@/components/DeleteMovieDialog";
 import FeedbackToast, { type FeedbackMessage } from "@/components/FeedbackToast";
-import { getMovies, addMovie, updateMovie, deleteMovie, type Movie } from "@/lib/movies";
+import { getMovies, addMovie, updateMovie, deleteMovie, type Movie, getSession } from "@/lib/movies";
 import type { MovieToSave } from "@/lib/checkMovie";
 
 export default function Home() {
@@ -30,13 +30,15 @@ export default function Home() {
       .then(setMovies)
       .catch((err) => console.error("Database connection error:", err));
 
-    // 2. Listen to Admin toggle from Navbar
-    const syncAdmin = () => {
-      setIsAdmin(localStorage.getItem("imr_admin") === "true");
+    // 2. Check real Supabase session
+    const checkAuth = async () => {
+      const session = await getSession();
+      setIsAdmin(!!session);
     };
-    syncAdmin();
-    window.addEventListener("admin-change", syncAdmin);
-    return () => window.removeEventListener("admin-change", syncAdmin);
+    checkAuth();
+
+    window.addEventListener("admin-change", checkAuth);
+    return () => window.removeEventListener("admin-change", checkAuth);
   }, []);
 
   // Save (Add or Edit)
